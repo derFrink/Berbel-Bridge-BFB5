@@ -116,7 +116,7 @@ static_assert(BLE_SUPERVISION_TIMEOUT == 0 ||
 #define HOSTNAME "berbel-751a"
 
 #ifndef FW_VERSION
-#define FW_VERSION "2026.12.20"
+#define FW_VERSION "2026.12.20.2"
 #endif
 #ifndef WIFI_SSID
 #define WIFI_SSID ""
@@ -1942,7 +1942,9 @@ static void startAp() {
   if (apActive) return;
   WiFi.mode(WIFI_AP_STA);
   WiFi.softAP(AP_NAME);
-  esp_wifi_set_ps(WIFI_PS_NONE);  // power save makes AP clients flaky
+  // WIFI_PS_NONE is not allowed while BLE runs (abort "Should enable WiFi
+  // modem sleep"), so use the lightest power save instead.
+  esp_wifi_set_ps(WIFI_PS_MIN_MODEM);
   dnsServer.start(53, "*", WiFi.softAPIP());
   apActive = true;
   Log.printf("[WiFi] Setup-Hotspot \"%s\" aktiv (%s)\n", AP_NAME, WiFi.softAPIP().toString().c_str());
@@ -2065,7 +2067,7 @@ void resumeWiFi() {
     WiFi.setHostname(HOSTNAME);
   }
   if (wifiSsid[0]) WiFi.begin(wifiSsid, wifiPass);
-  esp_wifi_set_ps(apActive ? WIFI_PS_NONE : WIFI_PS_MAX_MODEM);
+  esp_wifi_set_ps(apActive ? WIFI_PS_MIN_MODEM : WIFI_PS_MAX_MODEM);
   lastMqttReconnect = 0;
   wifiStarted = true;  // loop() starts OTA and MQTT once connected
 }
@@ -2610,6 +2612,13 @@ void setup() {
 
   Log.printf("[SYS] Free heap before WiFi: %u bytes\n", esp_get_free_heap_size());
   setupWiFi();
+  // Fresh device without WiFi: no automatic pairing mode, it would switch WiFi
+  // off for 2 min and delay the setup hotspot. Pairing is started from the page.
+  if (!wifiSsid[0] && pairingMode) {
+    pairingMode = false;
+    lastAdvCheck = 0;
+    Log.println("[BLE] Kein WLAN eingerichtet - erst Setup-Hotspot, Kopplung spaeter");
+  }
   setupWeb();
   Log.printf("[SYS] Free heap after WiFi: %u bytes\n", esp_get_free_heap_size());
   wifiStarted = true;
@@ -2929,6 +2938,9 @@ void loop() {
       advMode = 0;
     }
     uint8_t wanted = pairingMode ? 0 : advMode;
+    // Same fallback as startAdvertising(): modes 2 and 4 need a bonded hood.
+    ble_addr_t bondedPeer;
+    if ((wanted == 2 || wanted == 4) && !getBondedPeer(&bondedPeer)) wanted = 0;
     bool burstDue = advRunningMode == 4 && !advBurst &&
                     (burstRequested || now - lastBurstAt >= ADV_BURST_PERIOD_MS);
     if (!ble_gap_adv_active() || advertisingPairing != pairingMode || advRunningMode != wanted ||
