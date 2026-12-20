@@ -1,0 +1,15 @@
+# Local tools and environments
+.venv/
+**/__pycache__/
+upstream/
+
+# Measurements, captures and private notes
+*.jsonl
+*.btsnoop
+*.jpeg
+*.jpg
+*.zip
+HANDOVER.md
+PLAN_FB_BRUECKE.md
+MQTT-Umzug-ioBroker-nach-HA.md
+firmware/web_preview.html
