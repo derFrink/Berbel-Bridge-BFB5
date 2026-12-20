@@ -27,9 +27,8 @@
  * cannot create). A hood that cached handles at pairing time finds everything
  * where it expects it.
  *
- * ASSUMPTION: how the hood fills the LED report (which key lights for which
- * state) has not been measured yet; the decoding in protocol_751a.h is a guess.
- * Every output report is published raw to berbel/751a/status/raw so it can be
+ * The hood state comes from the LED report; which fields are confirmed and
+ * which are assumptions is listed in PROTOKOLL_751A.md. Every output report is published raw to berbel/751a/status/raw so it can be
  * checked against the hood.
  * ============================================================================
  */

@@ -4,6 +4,19 @@ Gemessen im Oktober 2026 an einer Fernbedienung BFB 5 / 751A (Adresse F0:45:DA:A
 zugehörigen Haube Skyline Edge BDL-115-SKE-2-W (Baujahr 2018). Wie die Werte zustande kamen,
 steht in [`ENTWICKLUNG.md`](ENTWICKLUNG.md).
 
+## Quellen
+
+Die Spalte **Quelle** in den Tabellen sagt, woher ein Wert stammt:
+
+| Quelle | Bedeutung |
+|---|---|
+| Scan | BLE-Scan mit `bleak` unter Windows, Fernbedienung im Kopplungsmodus |
+| Pi | Am Raspberry Pi (BlueZ) mit der Fernbedienung gekoppelt und ausgelesen |
+| btmon | Funkmitschnitt mit `btmon` am Raspberry Pi |
+| Betrieb | Beobachtet mit dem ESP32 an der Haube (Log, LED-Report, Home Assistant) |
+| Vergleich | Abgeglichen mit [tfohlmeister/berbel-remote](https://github.com/tfohlmeister/berbel-remote) |
+| **Annahme** | Nicht gemessen, nur abgeleitet. Bei Abweichungen zuerst hier suchen |
+
 ## Kurzfassung
 
 Die 751A ist eine **reine BLE-HID-Tastatur**. Anders als die BFB 6bT/7bT/8bT aus
@@ -13,19 +26,19 @@ Haube über den LED-Output-Report zurück, der die Tastenbeleuchtung der Fernbed
 
 ## Identität
 
-| Feld | Wert |
-|---|---|
-| Adresse | `F0:45:DA:…` (Texas Instruments, public) |
-| Gerätename (0x2A00) | `Hood BLE` |
-| Appearance (0x2A01) | `0x0180` Generic Remote Control |
-| PnP ID (0x2A50) | `02 9b11 2921 0100` – USB-VID 0x119B (ruwido), PID 0x2129, Ver 0x0001 – identisch mit BFB 8bT |
-| Bevorzugte Verbindungsparameter (0x2A04) | `08 00 08 00 31 00 96 00` → Intervall 10 ms, Latenz 49, Timeout 1,5 s |
-| HID Information (0x2A4A) | `11 01 00 02` → HID 1.11, Country 0, Flags: normally connectable |
-| Protocol Mode | `01` (Report Mode) |
+| Feld | Wert | Quelle |
+|---|---|---|
+| Adresse | `F0:45:DA:…` (Texas Instruments, public) | Scan |
+| Gerätename (0x2A00) | `Hood BLE` | Scan, Pi |
+| Appearance (0x2A01) | `0x0180` Generic Remote Control | Pi |
+| PnP ID (0x2A50) | `02 9b11 2921 0100` – USB-VID 0x119B (ruwido), PID 0x2129, Ver 0x0001 – identisch mit BFB 8bT | Pi, Vergleich |
+| Bevorzugte Verbindungsparameter (0x2A04) | `08 00 08 00 31 00 96 00` → Intervall 10 ms, Latenz 49, Timeout 1,5 s | Pi |
+| HID Information (0x2A4A) | `11 01 00 02` → HID 1.11, Country 0, Flags: normally connectable | Pi |
+| Protocol Mode | `01` (Report Mode) | Pi |
 
 ## Advertising
 
-Nur im Kopplungsmodus ("1" + "P" > 3 s, ca. 2 min) sichtbar:
+Quelle: Scan, btmon. Nur im Kopplungsmodus ("1" + "P" > 3 s, ca. 2 min) sichtbar:
 Name `Hood BLE`, 16-bit-UUIDs `0x1812` (HID) und `0x180F` (Battery). Keine Service Data, keine
 Herstellerdaten. Im Normalbetrieb ist die Fernbedienung mit der Haube verbunden bzw. ruft nur
 die gekoppelte Haube (für fremde Scanner unsichtbar).
@@ -33,6 +46,8 @@ die gekoppelte Haube (für fremde Scanner unsichtbar).
 Die Haube ist BLE-Central und koppelt selbst: Haube an, Fernbedienung in den Kopplungsmodus → verbunden.
 
 ## GATT-Tabelle
+
+Quelle: Pi (alle Handles und Werte). Abgleich der Handles: Vergleich.
 
 | Handle | UUID | Eigenschaften | Inhalt |
 |---|---|---|---|
@@ -70,6 +85,8 @@ dort folgt bei 0x31 noch der f004-Service, den die 751A nicht hat.
 140900810209009102c0
 ```
 
+Quelle: Pi, Byte für Byte gelesen. Die Dekodierung unten folgt der HID-Spezifikation.
+
 Dekodiert:
 
 - **Report-ID 2 – Tastatur**
@@ -86,25 +103,32 @@ Dekodiert:
 
 Drücken: `00 00 <code> 00 00 00 00 00`, Loslassen: `00 00 00 00 00 00 00 00`.
 
-| Taste | Code | HID-Usage | berbel-remote-Code (6bT) | LED-Feld im Output-Report |
-|---|---|---|---|---|
-| Power | `0x66` | Keyboard Power | 0x01 | – |
-| Stufe 1 | `0x3A` | F1 | 0x02 | Feld 0 |
-| Stufe 2 | `0x3B` | F2 | 0x03 | Feld 1 |
-| Stufe 3 | `0x3C` | F3 | 0x04 | Feld 2 |
-| P (Power-Stufe) | `0x3D` | F4 | 0x05 | Feld 3 |
-| Synchronisation | `0x3E` | F5 | 0x07 | Feld 4 |
-| Umluft | `0x3F` | F6 | 0x08 | Feld 5 |
-| Multifunktion | `0x40` | F7 | 0x0B | Feld 6 |
-| Nachlauf | `0x41` | F8 | 0x0C | Feld 7 |
-| Licht oben (Effekt) | `0x4B` | Page Up | 0x06 | Feld 8 |
-| Licht unten (Kochfeld) | `0x4E` | Page Down | 0x0A | Feld 9 |
-| Lift hoch | `0x52` | Up Arrow | 0x09 | Feld 10 |
-| Lift runter | `0x51` | Down Arrow | 0x0D | Feld 11 |
+Quelle der Codes: Pi, jede Taste einzeln gedrückt und den Report mitgeschrieben. Stufen, Power,
+Licht, Lift und Nachlauf wirken auch vom ESP32 aus an der Haube (Betrieb). Die Spalte berbel-remote-Code ist Vergleich.
+Die Zuordnung Taste → LED-Feld folgt der Reihenfolge in der Report Map. Ob die Haube das Feld
+wirklich setzt, steht in der letzten Spalte.
+
+| Taste | Code | HID-Usage | berbel-remote-Code (6bT) | LED-Feld im Output-Report | LED von der Haube gesetzt |
+|---|---|---|---|---|---|
+| Power | `0x66` | Keyboard Power | 0x01 | – | – |
+| Stufe 1 | `0x3A` | F1 | 0x02 | Feld 0 | Betrieb |
+| Stufe 2 | `0x3B` | F2 | 0x03 | Feld 1 | Betrieb |
+| Stufe 3 | `0x3C` | F3 | 0x04 | Feld 2 | Betrieb |
+| P (Power-Stufe) | `0x3D` | F4 | 0x05 | Feld 3 | Betrieb |
+| Synchronisation | `0x3E` | F5 | 0x07 | Feld 4 | nie beobachtet |
+| Umluft | `0x3F` | F6 | 0x08 | Feld 5 | **Annahme** (nie beobachtet) |
+| Multifunktion | `0x40` | F7 | 0x0B | Feld 6 | nie beobachtet |
+| Nachlauf | `0x41` | F8 | 0x0C | Feld 7 | Betrieb |
+| Licht oben (Effekt) | `0x4B` | Page Up | 0x06 | Feld 8 | Betrieb |
+| Licht unten (Kochfeld) | `0x4E` | Page Down | 0x0A | Feld 9 | Betrieb |
+| Lift hoch | `0x52` | Up Arrow | 0x09 | Feld 10 | Betrieb |
+| Lift runter | `0x51` | Down Arrow | 0x0D | Feld 11 | Betrieb |
 
 Ein langes Drücken ist dasselbe Paar mit späterem Loslassen (wie bei den neueren Fernbedienungen).
 
 ## Haube und Fernbedienung im Betrieb
+
+Quelle dieses Abschnitts: Betrieb, das Advertising der Original-Fernbedienung: btmon.
 
 **Rollen:** Die Haube ist BLE-Central, die Fernbedienung Peripheral. Die Haube verbindet mit 30 ms
 Intervall, Latenz 0 und nur **500 ms Supervision Timeout**, akzeptiert aber eine Erhöhung auf 6 s.
@@ -130,15 +154,17 @@ und ist dann in rund 1 s wieder verbunden. Mit normalem Advertising verbindet di
 
 **LED-Output-Report:**
 
-| Zustand | Report |
-|---|---|
-| Lampentest bei jedem Verbinden | `AA AA AA` |
-| alles aus | `55 55 55` |
-| Stufe 1 / 2 / 3 | `56 55 55` / `59 55 55` / `65 55 55` |
-| Power-Stufe | `D5 55 55` (P blinkt) |
-| Nach "Aus" aus laufender Stufe: Nachlauf | `56 D5 55` (Stufe 1 an, Nachlauf blinkt) |
-| Licht oben / unten | Byte 2 Bits 0-1 / 2-3 = 2, z. B. `55 55 56` / `55 55 59` |
-| Lift unten / oben | Runter- bzw. Hoch-LED an: `55 55 95` / `55 55 65` (zeigt die Position) |
+| Zustand | Report | Quelle |
+|---|---|---|
+| Lampentest bei jedem Verbinden | `AA AA AA` | Betrieb |
+| alles aus | `55 55 55` | Betrieb |
+| Stufe 1 / 2 / 3 | `56 55 55` / `59 55 55` / `65 55 55` | Betrieb |
+| Power-Stufe | `D5 55 55` (P blinkt) | Betrieb |
+| Nach "Aus" aus laufender Stufe: Nachlauf | `56 D5 55` (Stufe 1 an, Nachlauf blinkt) | Betrieb |
+| Licht oben / unten | Byte 2 Bits 0-1 / 2-3 = 2, z. B. `55 55 56` / `55 55 59` | Betrieb |
+| Lift unten / oben | Runter- bzw. Hoch-LED an: `55 55 95` / `55 55 65` (zeigt die Position) | Betrieb |
+| Lift fährt | Unklar, ob die LED dabei blinkt | **Annahme** |
+| Umluft aktiv | Umluft-LED (Feld 5) an | **Annahme** |
 
 Die Haube antwortet etwa 0,1 s nach einem Tastendruck mit dem neuen LED-Report.
 
@@ -163,3 +189,5 @@ Gemessen mit dem ESP32 in der Rolle der Haube:
 - Ob die Haube Adresse/OUI, Name, Appearance oder PnP-ID prüft. Der ESP32 übernimmt sicherheitshalber
   alles vom Original (eigene Adresse, aber mit TI-OUI `F0:45:DA`).
 - Bedeutung von Report-ID 3 und 0x0F. Bei keiner Taste beobachtet.
+- Ob die Haube die LEDs von Umluft, Synchronisation und Multifunktion je setzt, und was die
+  Lift-LEDs während der Fahrt zeigen. Die Firmware wertet Umluft trotzdem aus (Annahme).
