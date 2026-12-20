@@ -116,7 +116,7 @@ static_assert(BLE_SUPERVISION_TIMEOUT == 0 ||
 #define HOSTNAME "berbel-751a"
 
 #ifndef FW_VERSION
-#define FW_VERSION "2026.12.20.2"
+#define FW_VERSION "2026.12.20.3"
 #endif
 #ifndef WIFI_SSID
 #define WIFI_SSID ""
@@ -2234,11 +2234,11 @@ static void setupBle() {
 
   rlink::setup(Log, hood.leds, forwardRemoteKey);
 
-  // Without a bond there is nothing to reconnect to: start out pairable.
+  // No automatic pairing mode without a bond: it switches WiFi off for 2 min,
+  // so the page would be unreachable right after setup. Pairing is started
+  // from the page, Home Assistant or the BOOT button.
   if (hoodBonds(nullptr, 0) == 0) {
-    Log.println("[BLE] Keine Kopplung gespeichert");
-    pairingMode = true;
-    pairingUntil = millis() + PAIRING_MODE_MS;
+    Log.println("[BLE] Keine Kopplung gespeichert - Kopplung ueber die Weboberflaeche starten");
   }
   startAdvertising();
 }
@@ -2612,13 +2612,6 @@ void setup() {
 
   Log.printf("[SYS] Free heap before WiFi: %u bytes\n", esp_get_free_heap_size());
   setupWiFi();
-  // Fresh device without WiFi: no automatic pairing mode, it would switch WiFi
-  // off for 2 min and delay the setup hotspot. Pairing is started from the page.
-  if (!wifiSsid[0] && pairingMode) {
-    pairingMode = false;
-    lastAdvCheck = 0;
-    Log.println("[BLE] Kein WLAN eingerichtet - erst Setup-Hotspot, Kopplung spaeter");
-  }
   setupWeb();
   Log.printf("[SYS] Free heap after WiFi: %u bytes\n", esp_get_free_heap_size());
   wifiStarted = true;
