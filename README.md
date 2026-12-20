@@ -56,7 +56,9 @@ So erscheint die Haube in Home Assistant:
 
 ## Schnellstart
 
-1. Firmware einmal per USB flashen (PlatformIO).
+1. Firmware einmal per USB flashen: die fertige Datei aus den [Releases](https://github.com/derFrink/Berbel-Bridge-32/releases/latest) mit dem Browser
+   (ohne Installation) oder selbst bauen mit PlatformIO, siehe
+   [Flashen](firmware/README.md#fertige-firmware-ohne-platformio-flashen).
 2. Mit dem WLAN **Berbel-Setup** verbinden und das Heim-WLAN eintragen.
 3. In der Weboberfläche den MQTT-Broker eintragen.
 4. **Haube koppeln:** Haube nach oben fahren, "Haube koppeln" drücken, Haube über die Sicherung
@@ -91,7 +93,8 @@ das die neueren Berbel-Fernbedienungen nachbildet. Für die 751A wurden Advertis
 Statusauswertung und Verbindungsverhalten angepasst, die Brücke zur Original-Fernbedienung und die
 Einrichtung per Weboberfläche sind neu.
 
-MIT-Lizenz, siehe [`LICENSE`](LICENSE).
+MIT-Lizenz, siehe [`LICENSE`](LICENSE). Die Lizenzen der Bibliotheken in den fertigen
+Firmware-Dateien stehen in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 Dies ist ein privates Projekt ohne Verbindung zur Berbel Ablufttechnik GmbH. Nutzung auf eigene
 Gefahr.

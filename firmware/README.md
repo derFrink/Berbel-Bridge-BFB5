@@ -27,7 +27,7 @@ Andere Hauben mit derselben Fernbedienung funktionieren vermutlich, sind aber ni
 
 ## Einrichtung (für neue Nutzer)
 
-1. Einmalig per USB flashen: `python -m platformio run -t upload` (im Ordner `firmware/`).
+1. Einmalig per USB flashen: die fertige Datei aus den Releases (siehe [unten](#fertige-firmware-ohne-platformio-flashen)) oder selbst bauen mit `python -m platformio run -t upload` (im Ordner `firmware/`).
 2. Handy oder PC mit dem WLAN-Hotspot **Berbel-Setup** verbinden. Die Seite öffnet sich selbst, sonst http://192.168.4.1 aufrufen.
 3. Dort das Heim-WLAN eintragen. Der ESP startet neu und ist danach unter http://berbel-751a.local (oder seiner IP) erreichbar.
 4. Auf dieser Seite unter **Einstellungen** den MQTT-Broker eintragen (Host, Port, Benutzer, Passwort).
@@ -36,11 +36,37 @@ Andere Hauben mit derselben Fernbedienung funktionieren vermutlich, sind aber ni
 
 Schritt 5 und 6 im Detail, mit Erfolgskontrolle und Hilfe bei Problemen: [Koppeln](#koppeln).
 
-Spätere Updates: auf der Seite unter **Einstellungen → Firmware-Update** die Datei `.pio/build/esp32dev/firmware.bin` hochladen.
+Spätere Updates: auf der Seite unter **Einstellungen → Firmware-Update** die Datei `…-update.bin` aus den Releases hochladen (oder beim Selbstbauen `.pio/build/esp32dev/firmware.bin`).
 
 Werksreset (löscht WLAN, MQTT und beide Kopplungen): **BOOT**-Taste ≥ 10 s halten oder der Button **Werksreset** in der Seite. (BOOT 3–10 s = Haube koppeln.)
 
 Ein Eintrag von WLAN-Daten in `config.h` ist nicht nötig, alles wird über die Weboberfläche eingestellt.
+
+## Fertige Firmware ohne PlatformIO flashen
+
+In den [Releases](https://github.com/derFrink/Berbel-Bridge-32/releases/latest) liegen zwei Dateien:
+
+| Datei | Wofür |
+|---|---|
+| `berbel-bridge-32-<Version>-komplett.bin` | Erstes Flashen per USB, an Adresse **0x0** |
+| `berbel-bridge-32-<Version>-update.bin` | Spätere Updates über die Weboberfläche |
+
+Am einfachsten geht das erste Flashen im Browser (Chrome oder Edge am PC):
+
+1. ESP32 per USB-Datenkabel anschließen (Treiber siehe unten).
+2. https://espressif.github.io/esptool-js/ öffnen, Baudrate 460800, **Connect** und den COM-Port
+   wählen.
+3. Bei Flash Address **0x0** eintragen, die Datei `…-komplett.bin` wählen und **Program** drücken.
+4. Danach den ESP32 kurz vom Strom nehmen. Er startet mit dem Hotspot **Berbel-Setup**.
+
+Mit esptool auf der Kommandozeile geht es so (COM-Port anpassen):
+
+```bash
+python -m esptool --chip esp32 --port COM3 write_flash 0x0 berbel-bridge-32-<Version>-komplett.bin
+```
+
+Die fertigen Dateien enthalten keine WLAN- oder MQTT-Daten, alles wird in der Weboberfläche
+eingestellt. Lizenzen der enthaltenen Bibliotheken: [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
 
 ## Bauen und per USB flashen
 
