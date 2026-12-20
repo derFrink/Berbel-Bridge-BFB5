@@ -25,11 +25,11 @@ button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:not-allowe
 input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);width:90px}
 #msg{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 16px;margin:0;z-index:5}main{padding-bottom:48px}
 details>summary{cursor:pointer;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;font-size:14px}.card h3{font-size:13px;margin:14px 0 6px}
-ol{margin:8px 0 0;padding-left:20px}.ban{border-color:var(--acc)}pre{font:12px/1.35 ui-monospace,Consolas,monospace;overflow:auto;margin:6px 0 0}
+ol{margin:8px 0 0;padding-left:20px}a{color:var(--acc)}.ban{border-color:var(--acc)}pre{font:12px/1.35 ui-monospace,Consolas,monospace;overflow:auto;margin:6px 0 0}
 #log{font:12px/1.35 ui-monospace,Consolas,monospace;height:260px;overflow:auto;white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:8px;margin:0}
 .mut{color:var(--mut);font-size:13px}#msg{min-height:1.4em}
 </style></head><body><main>
-<h1>Berbel Fernbedienung 751A <small class="mut" id="ver"></small></h1>
+<h1>Berbel Fernbedienung BFB 5 (751A) <small class="mut" id="ver"></small></h1>
 <div class="card ban" id="setup" hidden><h2>Einrichtung</h2>
 <p class="mut" style="margin-top:0">WLAN eintragen. Der ESP startet danach neu und ist im Heimnetz unter seiner neuen IP / berbel-751a.local erreichbar.</p>
 <div class="row">SSID <input id="sssid" maxlength="32" style="width:12em"> Passwort <input id="spass" type="password" maxlength="63" style="width:12em">
@@ -39,13 +39,13 @@ ol{margin:8px 0 0;padding-left:20px}.ban{border-color:var(--acc)}pre{font:12px/1
 <div class="card"><h2>Haube koppeln</h2><div class="row">
 <button onclick="if(confirm('Kopplungsmodus für die HAUBE starten? Die Verbindung zur Haube wird getrennt und das WLAN 2 min pausiert.'))post('/api/pairing')">Haube koppeln (2 min)</button>
 <button onclick="if(confirm('Gespeicherte Kopplung wirklich löschen? Die Haube muss danach neu gekoppelt werden.'))post('/api/unpair')">Kopplung löschen</button></div>
-<ol class="mut"><li>Haube nach oben fahren (sonst kann sie die Lift-Referenz verlieren).</li><li>"Haube koppeln" drücken – WLAN und diese Seite sind 2 min weg.</li><li>Haube über die Sicherung aus- und wieder einschalten.</li><li>Nach ca. 1 min ist die Haube verbunden, die Seite neu laden.</li></ol></div>
+<ol class="mut"><li>Haube nach oben fahren (sonst kann sie die Lift-Referenz verlieren). ESP32 möglichst nah an der Haube.</li><li>"Haube koppeln" drücken. Die blaue LED blinkt, WLAN und diese Seite sind 2 min weg.</li><li>Innerhalb der 2 min die Haube über die Sicherung aus-, nach ein paar Sekunden wieder einschalten.</li><li>Nach ca. 1 min die Seite neu laden. Geklappt, wenn im Status "Haube (BLE): verbunden" steht.</li></ol><p class="mut">Klappt es nicht: einfach wiederholen, oft geht es erst im zweiten Anlauf. <a href="https://github.com/derFrink/Berbel-Bridge-32/blob/main/firmware/README.md#koppeln" target="_blank">Ausführliche Anleitung</a></p></div>
 <div class="card"><h2>Original-Fernbedienung</h2><div class="stat" id="fbstat"></div>
 <div class="row" style="margin-top:10px">
 <button onclick="post('/api/fb?pair=1')">FB koppeln (2 min)</button>
 <button id="fbon" onclick="if(S)post('/api/fb?on='+(S.fb.on?0:1))">FB-Link …</button>
 <button onclick="if(confirm('Kopplung der Fernbedienung löschen?'))post('/api/fb?unpair=1')">FB-Kopplung löschen</button></div>
-<p class="mut">"FB koppeln" drücken, dann an der FB "1" + "P" &gt; 3 s halten. Die Haube bleibt verbunden.</p><p class="mut" id="fbatt"></p></div>
+<ol class="mut"><li>Zuerst die Haube koppeln (oben). Die Fernbedienung nah an den ESP32 halten, am besten unter 1 m.</li><li>"FB koppeln" drücken. Der ESP32 sucht 2 min, Haube und WLAN bleiben verbunden.</li><li>An der Fernbedienung "1" und "P" gleichzeitig länger als 3 s halten.</li><li>Nach wenigen Sekunden steht hier "Link: verbunden" mit Adresse und Akkustand.</li></ol><p class="mut">Im Leerlauf trennt die Fernbedienung von selbst, um Akku zu sparen. Das ist normal, der nächste Tastendruck verbindet wieder. Eine neue Kopplung ersetzt die alte.</p><p class="mut" id="fbatt"></p></div>
 <div class="card"><h2>Einstellungen</h2>
 <h3>WLAN</h3><div class="row">SSID <input id="wssid" maxlength="32" style="width:12em"> Passwort <input id="wpass" type="password" maxlength="63" placeholder="unverändert" style="width:12em">
 <button onclick="wifiSave('wssid','wpass')">Speichern</button></div>

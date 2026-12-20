@@ -1598,7 +1598,7 @@ static const char DISCOVERY_DEVICE[] =
   ",\"avty_t\":\"" MQTT_AVAIL "\""
   ",\"dev\":{\"ids\":[\"berbel_751a\"]"
   ",\"name\":\"Berbel Haube\""
-  ",\"mf\":\"Berbel\",\"mdl\":\"Fernbedienung 751A (ESP32)\"}}";
+  ",\"mf\":\"Berbel\",\"mdl\":\"Fernbedienung BFB 5 / 751A (ESP32)\"}}";
 
 #define DISC(component, object) "homeassistant/" component "/berbel_751a/" object "/config"
 

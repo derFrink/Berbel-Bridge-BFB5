@@ -12,7 +12,7 @@ Haube in der Küche.
 ## Ausgangslage
 
 - Haube: Berbel Skyline Edge BDL-115-SKE-2-W, Baujahr 2018, mit Lift und Power-Stufe.
-- Fernbedienung: "Model 751A", 13 Tasten, Bluetooth Low Energy, Akku fest verbaut.
+- Fernbedienung: Berbel BFB 5, auf dem Typenschild "Model 751A", 13 Tasten, Bluetooth Low Energy, Akku fest verbaut.
 - Ziel: die Haube aus Home Assistant steuern und ihren Zustand sehen.
 
 Es gab zwei Projekte für Berbel-Hauben, die beide nicht passten:

@@ -1,7 +1,7 @@
 # Berbel-Bridge-32
 
 Eine ESP32-Firmware, die eine Berbel-Dunstabzugshaube mit der Bluetooth-Fernbedienung
-**"Model 751A"** an **Home Assistant** anbindet.
+**BFB 5** (Typenschild "Model 751A") an **Home Assistant** anbindet.
 
 Die Haube hat kein WLAN und keine offene Schnittstelle. Sie kennt nur ihre Fernbedienung, eine
 Bluetooth-Low-Energy-Tastatur. Der ESP32 gibt sich der Haube gegenüber als genau diese Fernbedienung
@@ -46,7 +46,7 @@ So erscheint die Haube in Home Assistant:
 
 ## Was man braucht
 
-- Eine Berbel-Haube mit Fernbedienung **Model 751A**. Getestet mit der **Skyline Edge
+- Eine Berbel-Haube mit der Fernbedienung **BFB 5** (auf dem Typenschild "Model 751A"). Getestet mit der **Skyline Edge
   BDL-115-SKE-2-W (Baujahr 2018)**. Andere Hauben mit derselben Fernbedienung funktionieren
   vermutlich, sind aber nicht geprüft.
 - Einen **ESP32** (ESP32-WROOM-32). Empfohlen ist die Variante **WROOM-32U mit externer Antenne**:

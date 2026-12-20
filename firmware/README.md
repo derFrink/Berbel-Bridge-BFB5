@@ -1,6 +1,6 @@
-# Berbel-Fernbedienung 751A als ESP32 – Home-Assistant-Brücke
+# Berbel-Fernbedienung BFB 5 (751A) als ESP32 – Home-Assistant-Brücke
 
-Diese Firmware macht einen ESP32-WROOM-32 zu einer zweiten Fernbedienung "Model 751A" für die
+Diese Firmware macht einen ESP32-WROOM-32 zu einer zweiten Fernbedienung BFB 5 ("Model 751A") für die
 Berbel Skyline Edge (BDL-115-SKE-2-W, Baujahr 2018). Home Assistant steuert die Haube dann über
 MQTT. Die Entitäten erscheinen automatisch per MQTT-Discovery.
 
@@ -22,7 +22,7 @@ BLE-HID-Tastatur, Details stehen in [`../PROTOKOLL_751A.md`](../PROTOKOLL_751A.m
 - Den Output-Report ID 2 (Tasten-LEDs) schreibt die Haube. Er wird roh veröffentlicht und als
   Haubenstatus ausgewertet.
 
-Getestet mit einer Skyline Edge BDL-115-SKE-2-W (2018) und ihrer Original-Fernbedienung 751A.
+Getestet mit einer Skyline Edge BDL-115-SKE-2-W (2018) und ihrer Original-Fernbedienung BFB 5 (751A).
 Andere Hauben mit derselben Fernbedienung funktionieren vermutlich, sind aber nicht geprüft.
 
 ## Einrichtung (für neue Nutzer)

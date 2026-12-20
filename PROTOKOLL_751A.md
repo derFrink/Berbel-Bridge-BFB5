@@ -1,6 +1,6 @@
-# Berbel-Fernbedienung "Model 751A" – BLE-Protokoll
+# Berbel-Fernbedienung BFB 5 ("Model 751A") – BLE-Protokoll
 
-Gemessen im Oktober 2026 an einer Fernbedienung 751A (Adresse F0:45:DA:A9:99:91) und der
+Gemessen im Oktober 2026 an einer Fernbedienung BFB 5 / 751A (Adresse F0:45:DA:A9:99:91) und der
 zugehörigen Haube Skyline Edge BDL-115-SKE-2-W (Baujahr 2018). Wie die Werte zustande kamen,
 steht in [`ENTWICKLUNG.md`](ENTWICKLUNG.md).
 
