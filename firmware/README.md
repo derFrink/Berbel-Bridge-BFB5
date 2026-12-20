@@ -42,18 +42,19 @@ Ein Eintrag von WLAN-Daten in `config.h` ist nicht nötig, alles wird über die 
 
 ## Bauen und per USB flashen
 
-PlatformIO liegt in der venv des Projektordners. Die Befehle laufen in diesem Ordner (`firmware/`):
+Voraussetzung ist [PlatformIO](https://platformio.org/) (z. B. `pip install platformio` oder die
+VS-Code-Erweiterung). Die Befehle laufen im Ordner `firmware/`:
 
 ```bash
-..\.venv\Scripts\pio.exe run
+python -m platformio run
 ```
 
 ```bash
-..\.venv\Scripts\pio.exe run -t upload
+python -m platformio run -t upload
 ```
 
 ```bash
-..\.venv\Scripts\pio.exe device monitor
+python -m platformio device monitor
 ```
 
 - **USB-Treiber:** ESP32-Boards nutzen meist einen CH340- oder CP2102-USB-Seriell-Chip. Erscheint
@@ -61,7 +62,7 @@ PlatformIO liegt in der venv des Projektordners. Die Befehle laufen in diesem Or
   CH340/CH341 von WCH (wch-ic.com), CP210x von Silicon Labs (silabs.com, "CP210x USB to UART Bridge VCP Drivers").
   Achte auf ein USB-**Daten**kabel, reine Ladekabel funktionieren nicht.
 - Wenn der Upload bei `Connecting....` hängen bleibt: **BOOT** gedrückt halten, bis das Schreiben beginnt.
-- Später geht es auch per WLAN: Firmware-Update in der Weboberfläche oder `..\.venv\Scripts\pio.exe run -e ota -t upload` (Host `berbel-751a.local`).
+- Später geht es auch per WLAN: Firmware-Update in der Weboberfläche oder `python -m platformio run -e ota -t upload` (Host `berbel-751a.local`).
 
 Die blaue LED (GPIO 2) zeigt den Zustand: blinkt schnell = Kopplungsmodus, blinkt langsam = wartet
 auf die Haube, aus = verbunden.
@@ -73,7 +74,7 @@ Sie wird dazu über die Sicherung kurz stromlos gemacht (eine Tastenkombination 
 selbst gibt es bei dieser Haube nicht). Beim ESP32 gilt dasselbe:
 
 1. ESP32 in den Kopplungsmodus bringen, eine der Möglichkeiten:
-   - **BOOT**-Taste am ESP32 3 s halten.
+   - **BOOT**-Taste am ESP32 3–10 s halten und loslassen.
    - Auf der Weboberfläche (**Haube koppeln**) oder in Home Assistant **Kopplungsmodus** drücken.
 2. Innerhalb der 2 Minuten die Haube über die Sicherung stromlos machen und wieder einschalten.
 3. Der Kopplungsmodus endet früher, sobald die Haube gekoppelt hat
@@ -82,32 +83,36 @@ selbst gibt es bei dieser Haube nicht). Beim ESP32 gilt dasselbe:
 
 Hinweise:
 - Die Haube verbindet sich als BLE-Central selbst. Den ESP32 so nah wie möglich an die Haube legen.
-- Ob die Haube zwei Fernbedienungen gleichzeitig kennt, ist offen. Reagiert danach die
-  Original-Fernbedienung nicht mehr, kann sie wie gewohnt mit "1" + "P" neu gekoppelt werden.
-  Eventuell ist dann der ESP32 abgemeldet.
+- Die Haube kennt nur **eine** Fernbedienung. Nach dem Koppeln des ESP32 reagiert sie nicht mehr
+  direkt auf die Original-Fernbedienung. Die Original-Fernbedienung wird deshalb am ESP32 gekoppelt
+  (Weboberfläche: **FB koppeln**) und bedient die Haube über ihn.
 - Koppelt die Haube gar nicht, im Log nach `insufficient authentication` oder
   `pairing rejected` suchen. Versuchsweise `HID_REQUIRE_ENCRYPTION false` in `config.h` setzen.
 - Der Button **Kopplungen löschen** (in HA standardmäßig deaktiviert) entfernt die gespeicherte Kopplung.
 
 ## Weboberfläche
 
-Unter `http://berbel-751a.local/` bzw. der IP des ESP32 (z. B. `http://192.168.178.108/`) gibt es eine
-Seite. Sie zeigt BLE-Status, LED-Report, abgeleiteten Haubenstatus und das Firmware-Log. Alle
-13 Tasten lassen sich dort direkt drücken, ohne MQTT, dazu ein Rohcode mit Haltezeit. Über die Seite
-lässt sich auch der Kopplungsmodus starten, die Kopplung löschen und **MQTT abschalten**, um Fehler
-beim Broker auszuschließen. Die MQTT-Einstellung bleibt über einen Neustart erhalten.
+Unter `http://berbel-751a.local/` bzw. der IP des ESP32 gibt es eine Seite mit:
+
+- **Status** der Haube (Verbindung, Lüfter, Licht, Nachlauf, Lift), von MQTT, WLAN und Fernbedienung.
+- **Tasten:** alle 13 Tasten direkt, ohne MQTT.
+- **Haube koppeln** und **Original-Fernbedienung** mit kurzer Anleitung.
+- **Einstellungen:** WLAN, MQTT-Broker (auch ganz abschaltbar, um Fehler beim Broker auszuschließen),
+  Firmware-Update per Datei, Werksreset.
+- **Experte** (eingeklappt): Diagnosewerte, Rohcode mit Haltezeit, Advertising-Modus, Abbruchprotokoll,
+  Scan-Einstellungen der Fernbedienung und das Firmware-Log.
 
 Während der Kopplung und für ein paar Sekunden nach jedem Verbindungsaufbau der Haube pausiert der
 ESP32 sein WLAN, die Seite meldet dann kurz „nicht erreichbar“.
 
-`web_preview.html` zeigt die Seite mit Beispieldaten, ohne ESP32.
-
 ## Verbindungsabbrüche und Keep-Alive
 
 Die Haube beendet die Verbindung etwa 100 s nach der letzten Aktivität (so macht sie es auch mit der
-Original-Fernbedienung) und verbindet sich nach ca. 35 s neu. In dieser Lücke kommen keine Befehle
-an. Deshalb sendet der ESP32 alle 40 s einen leeren Tastenbericht ("keine Taste gedrückt"), der die
-Haube wach hält (`BLE_KEEPALIVE_MS` in `config.h`, `0` schaltet es ab). Die Weboberfläche zählt
+Original-Fernbedienung). Damit sie danach schnell zurückkommt, ruft der ESP32 sie wie die
+Original-Fernbedienung mit High-Duty-Directed-Advertising ("Schnellruf", Standard). Sie ist dann in
+wenigen Sekunden wieder verbunden statt nach rund 30 s. Damit es gar nicht erst zur Trennung kommt,
+sendet der ESP32 alle 40 s einen leeren Tastenbericht ("keine Taste gedrückt"), der die Haube wach
+hält (`BLE_KEEPALIVE_MS` in `config.h`, `0` schaltet es ab). Die Weboberfläche zählt
 Keep-Alives und BLE-Abbrüche, bei einem Abbruch mit Fehlercode, Verbindungsdauer und Pause seit der
 letzten LED-Meldung.
 

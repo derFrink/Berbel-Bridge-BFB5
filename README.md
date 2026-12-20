@@ -1,17 +1,76 @@
-# Berbel Fernbedienung 751A – ESP32-Brücke für Home Assistant
+# Berbel-Bridge-32
 
-Ein ESP32 gibt sich gegenüber einer Berbel-Dunstabzugshaube als Fernbedienung "Model 751A" aus
-und macht die Haube über MQTT in Home Assistant steuerbar (Lüfter, Licht, Lift, Nachlauf).
-Die Original-Fernbedienung kann zusätzlich am ESP32 gekoppelt werden und bedient die Haube
-weiter. Ihre Tasten erscheinen außerdem als Ereignisse in Home Assistant.
+Eine ESP32-Firmware, die eine Berbel-Dunstabzugshaube mit der Bluetooth-Fernbedienung
+**"Model 751A"** an **Home Assistant** anbindet.
 
-Einrichtung komplett über die Weboberfläche: Setup-Hotspot für das WLAN, MQTT-Broker,
-Haube und Fernbedienung koppeln, Firmware-Update.
+Die Haube hat kein WLAN und keine offene Schnittstelle. Sie kennt nur ihre Fernbedienung, eine
+Bluetooth-Low-Energy-Tastatur. Der ESP32 gibt sich der Haube gegenüber als genau diese Fernbedienung
+aus, drückt ihre Tasten im Auftrag von Home Assistant und liest an der Tastenbeleuchtung ab, in welchem
+Zustand die Haube ist. Die Original-Fernbedienung funktioniert dabei weiter: Sie wird am ESP32
+gekoppelt, und der leitet ihre Tasten an die Haube weiter.
 
-- [`firmware/`](firmware/) – ESP32-Firmware (PlatformIO), Anleitung in [`firmware/README.md`](firmware/README.md)
-- [`PROTOKOLL_751A.md`](PROTOKOLL_751A.md) – gemessenes BLE-Protokoll der 751A
-- [`tools/`](tools/) – Python-Skripte, mit denen das Protokoll untersucht wurde
+```
+ Home Assistant  ◄── MQTT ──►  ESP32  ◄── Bluetooth LE ──►  Haube
+                                 ▲
+                                 └──── Bluetooth LE ────  Original-Fernbedienung
+```
 
-Getestet mit einer Skyline Edge BDL-115-SKE-2-W (2018).
+## Was es kann
 
-Basiert auf [tfohlmeister/berbel-remote](https://github.com/tfohlmeister/berbel-remote), MIT-Lizenz.
+- **Haube in Home Assistant:** Lüfter (Aus, Stufe 1–3, Power), Ober- und Unterlicht, Nachlauf als
+  Schalter, Lift hoch/runter, Umluft, Synchronisation und Multifunktion als Buttons.
+- **Echter Zustand statt Annahme:** Lüfterstufe, Licht, Nachlauf und Lift-Position kommen von der Haube
+  selbst. Befehle setzen einen Sollzustand: Die Firmware drückt nur, wenn nötig, und prüft das Ergebnis.
+- **Original-Fernbedienung bleibt nutzbar:** Tasten gehen über den ESP32 an die Haube, ihre
+  Tastenbeleuchtung zeigt den Zustand. Jeder Druck erscheint zusätzlich als Ereignis in Home Assistant
+  (z. B. für Automationen), dazu ihr Akkustand.
+- **Stabile Verbindung:** Keep-Alive gegen die Leerlauf-Trennung der Haube, schnelle Wiederverbindung
+  wie beim Original, Befehle werden bei einer kurzen Trennung vorgemerkt. Im Dauertest liefen 131
+  Stunden ohne einen Abbruch.
+- **Einrichtung im Browser:** WLAN über einen Setup-Hotspot, MQTT-Broker, Koppeln von Haube und
+  Fernbedienung, Firmware-Update und Werksreset in der Weboberfläche des ESP32.
+- **Home Assistant findet alles selbst** (MQTT-Discovery). Ohne MQTT lässt sich die Haube auch direkt
+  über die Weboberfläche bedienen.
+
+## Was man braucht
+
+- Eine Berbel-Haube mit Fernbedienung **Model 751A**. Getestet mit der **Skyline Edge
+  BDL-115-SKE-2-W (Baujahr 2018)**. Andere Hauben mit derselben Fernbedienung funktionieren
+  vermutlich, sind aber nicht geprüft.
+- Einen **ESP32** (ESP32-WROOM-32). Empfohlen ist die Variante **WROOM-32U mit externer Antenne**:
+  Die Haube ist bei der Funkstrecke empfindlich, die Antenne brachte rund 10 dB.
+- Home Assistant mit einem MQTT-Broker (z. B. das Mosquitto-Add-on).
+- Zugang zur Sicherung der Haube: Die Haube nimmt eine neue Fernbedienung nur beim Einschalten an.
+
+## Schnellstart
+
+1. Firmware einmal per USB flashen (PlatformIO).
+2. Mit dem WLAN **Berbel-Setup** verbinden und das Heim-WLAN eintragen.
+3. In der Weboberfläche den MQTT-Broker eintragen.
+4. **Haube koppeln:** Haube nach oben fahren, "Haube koppeln" drücken, Haube über die Sicherung
+   aus- und wieder einschalten.
+5. Optional die Original-Fernbedienung koppeln: "FB koppeln" drücken, an der Fernbedienung
+   "1" + "P" > 3 s halten.
+
+Die ausführliche Anleitung mit allen Entitäten und MQTT-Topics steht in
+[`firmware/README.md`](firmware/README.md).
+
+## Dokumentation
+
+| Datei | Inhalt |
+|---|---|
+| [`firmware/README.md`](firmware/README.md) | Einrichtung, Bauen, Koppeln, Weboberfläche, Entitäten, MQTT-Topics |
+| [`PROTOKOLL_751A.md`](PROTOKOLL_751A.md) | Das Bluetooth-Protokoll der 751A: GATT-Tabelle, Report Map, Tastencodes, LED-Report |
+| [`ENTWICKLUNG.md`](ENTWICKLUNG.md) | Wie das Projekt entstanden ist: Vorgehen, Probleme und ihre Lösungen |
+
+## Herkunft und Lizenz
+
+Die Firmware basiert auf [tfohlmeister/berbel-remote](https://github.com/tfohlmeister/berbel-remote),
+das die neueren Berbel-Fernbedienungen nachbildet. Für die 751A wurden Advertising, GATT-Tabelle,
+Statusauswertung und Verbindungsverhalten angepasst, die Brücke zur Original-Fernbedienung und die
+Einrichtung per Weboberfläche sind neu.
+
+MIT-Lizenz, siehe [`LICENSE`](LICENSE).
+
+Dies ist ein privates Projekt ohne Verbindung zur Berbel Ablufttechnik GmbH. Nutzung auf eigene
+Gefahr.

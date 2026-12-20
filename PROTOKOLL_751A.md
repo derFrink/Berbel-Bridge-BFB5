@@ -1,15 +1,15 @@
 # Berbel-Fernbedienung "Model 751A" – BLE-Protokoll
 
-Gemessen am 17.10.2026 an einer Fernbedienung F0:45:DA:A9:99:91 (Haube BDL-115-SKE-2-W, Bj. 04/2018),
-ausgelesen mit `tools/berbel_probe.py` auf einem Raspberry Pi 3 (BlueZ, gekoppelt mit "Just Works").
-Rohdaten: `berbel_dump_20261017_205807.jsonl`.
+Gemessen im Oktober 2026 an einer Fernbedienung 751A (Adresse F0:45:DA:A9:99:91) und der
+zugehörigen Haube Skyline Edge BDL-115-SKE-2-W (Baujahr 2018). Wie die Werte zustande kamen,
+steht in [`ENTWICKLUNG.md`](ENTWICKLUNG.md).
 
 ## Kurzfassung
 
 Die 751A ist eine **reine BLE-HID-Tastatur**. Anders als die BFB 6bT/7bT/8bT aus
 [tfohlmeister/berbel-remote](https://github.com/tfohlmeister/berbel-remote) hat sie **keinen**
-Berbel-Service `f004f000-…`. Tasten werden als Tastatur-Keycodes gesendet, und der Status der Haube
-kommt (sehr wahrscheinlich) als LED-Output-Report zurück, der die Tastenbeleuchtung steuert.
+Berbel-Service `f004f000-…`. Tasten werden als Tastatur-Keycodes gesendet. Den Status meldet die
+Haube über den LED-Output-Report zurück, der die Tastenbeleuchtung der Fernbedienung steuert.
 
 ## Identität
 
@@ -104,22 +104,31 @@ Drücken: `00 00 <code> 00 00 00 00 00`, Loslassen: `00 00 00 00 00 00 00 00`.
 
 Ein langes Drücken ist dasselbe Paar mit späterem Loslassen (wie bei den neueren Fernbedienungen).
 
-## Mit der Haube gemessen (19.10.2026, ESP32-Emulator)
+## Haube und Fernbedienung im Betrieb
 
-**Advertising der Original-751A im Kopplungsmodus** (btmon, Pi 3):
+**Rollen:** Die Haube ist BLE-Central, die Fernbedienung Peripheral. Die Haube verbindet mit 30 ms
+Intervall, Latenz 0 und nur **500 ms Supervision Timeout**, akzeptiert aber eine Erhöhung auf 6 s.
+Sie liest keine GATT-Werte (feste Handles), abonniert 0x20 (Report 3) und 0x24 (Report 2) und
+schreibt den LED-Report auf 0x28. Pairing: Legacy "Just Works" mit Bonding.
+Die Haube speichert nur **eine** Fernbedienung.
+
+**Advertising im Kopplungsmodus** (Original-751A):
 `02 01 05 | 03 19 80 01 | 05 02 12 18 0F 18 | 04 0D 0C 05 00 | 09 09 "Hood BLE"`
 (Flags, Appearance, *unvollständige* UUID-Liste, Class of Device 0x00050C, Name),
 Scan Response `09 09 "Hood BLE"`.
 
-**Kopplung:** Die Haube koppelt **beim Einschalten**: Fernbedienung bzw. Emulator in den
-Kopplungsmodus bringen, dann die Haube über die Sicherung stromlos machen und wieder einschalten.
-(Die Tastenkombination "Power + Licht 5 s" an der Haube, die für die Skyline Frame beschrieben ist,
-hat bei dieser Haube nie funktioniert.) Haube = Cypress `00:A0:50:42:28:1E`,
-verbindet mit 30 ms Intervall, Latenz 0, **500 ms Supervision Timeout**, akzeptiert eine Erhöhung
-auf 6 s. Sie liest keine GATT-Werte (feste Handles), abonniert 0x20 (Report 3) und 0x24 (Report 2),
-schreibt den LED-Report auf 0x28. Legacy Just Works, Bonding.
+**Kopplung:** Die Haube koppelt **beim Einschalten**: Fernbedienung in den Kopplungsmodus bringen,
+dann die Haube über die Sicherung stromlos machen und wieder einschalten. Die für die Skyline Frame
+beschriebene Tastenkombination "Power + Licht 5 s" funktioniert bei dieser Haube nicht. Beim
+Stromlosmachen kann die Haube ihre Lift-Referenz verlieren (der Lift fährt dann nur ~1 cm). Abhilfe:
+grauer Taster neben dem Filter unter der Abdeckung, gedrückt halten, bis die Haube oben ist.
 
-**LED-Output-Report** (bestätigt):
+**Leerlauf:** Ohne Tastendruck beendet die Haube die Verbindung etwa 100 s nach der letzten Aktivität.
+Die Original-Fernbedienung ruft die Haube nach einem Tastendruck mit **High-Duty-Directed-Advertising**
+und ist dann in rund 1 s wieder verbunden. Mit normalem Advertising verbindet die Haube erst nach etwa
+30 s neu.
+
+**LED-Output-Report:**
 
 | Zustand | Report |
 |---|---|
@@ -127,37 +136,30 @@ schreibt den LED-Report auf 0x28. Legacy Just Works, Bonding.
 | alles aus | `55 55 55` |
 | Stufe 1 / 2 / 3 | `56 55 55` / `59 55 55` / `65 55 55` |
 | Power-Stufe | `D5 55 55` (P blinkt) |
-| Nach „Aus“ aus laufender Stufe: Nachlauf | `56 D5 55` (Stufe 1 an, Nachlauf blinkt) |
+| Nach "Aus" aus laufender Stufe: Nachlauf | `56 D5 55` (Stufe 1 an, Nachlauf blinkt) |
 | Licht oben / unten | Byte 2 Bits 0-1 / 2-3 = 2, z. B. `55 55 56` / `55 55 59` |
 | Lift unten / oben | Runter- bzw. Hoch-LED an: `55 55 95` / `55 55 65` (zeigt die Position) |
 
-Power (0x66) bei ausgeschalteter Haube schaltet ein, die Haube fährt dabei runter. Power während
-eine Stufe läuft startet den Nachlauf (Stufe 1, Nachlauf blinkt). Ein zweites Power schaltet ganz aus.
+Die Haube antwortet etwa 0,1 s nach einem Tastendruck mit dem neuen LED-Report.
 
-## Mit dem ESP32 als Zentrale gemessen (24.10.2026)
+**Tastenverhalten:** Power bei ausgeschalteter Haube schaltet ein, die Haube fährt dabei runter.
+Power während eine Stufe läuft startet den Nachlauf (Stufe 1, Nachlauf blinkt), ein zweites Power
+schaltet ganz aus. Die Lift-Tasten sind Umschalter: Der erste Druck fährt, derselbe Druck noch einmal
+stoppt.
 
-Der ESP32 hat die Rolle der Haube übernommen (`firmware/src/remote_link.cpp`):
-- Kopplung: FB im Kopplungsmodus, ESP verbindet (23 ms nach dem ersten ADV_IND), Link 503 ms später
-  verschlüsselt, nach 548 ms gekoppelt (Legacy Just Works, Key 16). Bei -89 dBm hing der erste Versuch.
-- ATT-Tabelle per Find Information bestätigt die Handles oben (CCCDs 0x0B, 0x12, 0x21, 0x25, 0x2C;
-  Eigenschaften: 0x24 = 0x12 read/notify, 0x28 = 0x0E read/write-nr/write).
-- 10 s nach dem Connect verlangt die FB per L2CAP 10 ms Intervall, Latenz 49, Timeout 1,5 s.
-- Akku (0x11) lieferte 53 %.
-- Im Leerlauf hält die FB die Verbindung (> 3 min ohne Taste beobachtet) und trennt nicht von selbst.
+## Die Fernbedienung als Peripheral
 
-## Offen
+Gemessen mit dem ESP32 in der Rolle der Haube:
 
-- **Verbindungsabbruch alle 1,5–3 min** mit HCI 0x22 (LL Response Timeout) auf ESP32-Seite. Ein
-  LE Ping ist es nicht (Authenticated Payload Timeout auf 655 s gesetzt). Die Haube verbindet danach
-  selbst neu.
-- **Ob die Haube Adresse/OUI prüft** (bei den neueren Hauben: nur TI-OUIs) und ob sie Name/Appearance/PnP-ID prüft.
-- Bedeutung von Report-ID 3 und 0x0F.
+- Die FB verlangt 10 s nach dem Connect per L2CAP 10 ms Intervall, Latenz 49, Timeout 1,5 s.
+- Akku auf Handle 0x11 (Prozent).
+- Im Leerlauf trennt die FB nach einiger Zeit und ruft danach alle 5-15 s kurz per `ADV_DIRECT_IND`.
+  Diese kurzen Rufe reichen für einen Connect meist nicht. Nach einem Tastendruck wirbt die FB
+  durchgehend, ist nach ~0,6 s verbunden und ~0,7 s später verschlüsselt. Den ersten Druck puffert
+  sie und liefert ihn nach.
 
-## Folgerung für einen ESP32-Emulator
+## Nicht geklärt
 
-Ein ESP32 (NimBLE) muss sich als BLE-HID-Peripheral `Hood BLE` mit genau dieser Report Map, der
-GATT-Reihenfolge oben, TI-OUI-Adresse, Appearance 0x0180 und PnP-ID `029b1129210100` ausgeben,
-Legacy-Pairing "Just Works" mit Bonding erlauben, Tasten als Report-ID-2-Notifications senden und
-den Output-Report der Haube als Status auswerten. Grundlage kann die berbel-remote-Firmware sein
-(MAC-Spoofing, MQTT/Home-Assistant-Anbindung); ersetzt werden Advertising, der f004-Service und
-die Status-Dekodierung.
+- Ob die Haube Adresse/OUI, Name, Appearance oder PnP-ID prüft. Der ESP32 übernimmt sicherheitshalber
+  alles vom Original (eigene Adresse, aber mit TI-OUI `F0:45:DA`).
+- Bedeutung von Report-ID 3 und 0x0F. Bei keiner Taste beobachtet.

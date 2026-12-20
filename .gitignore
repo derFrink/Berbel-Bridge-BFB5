@@ -13,3 +13,6 @@ HANDOVER.md
 PLAN_FB_BRUECKE.md
 MQTT-Umzug-ioBroker-nach-HA.md
 firmware/web_preview.html
+
+# Analysis scripts from the protocol research (described in ENTWICKLUNG.md)
+tools/
