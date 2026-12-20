@@ -116,7 +116,7 @@ wirklich setzt, steht in der letzten Spalte.
 | Stufe 3 | `0x3C` | F3 | 0x04 | Feld 2 | Betrieb |
 | P (Power-Stufe) | `0x3D` | F4 | 0x05 | Feld 3 | Betrieb |
 | Synchronisation | `0x3E` | F5 | 0x07 | Feld 4 | nie beobachtet |
-| Umluft | `0x3F` | F6 | 0x08 | Feld 5 | **Annahme** (nie beobachtet) |
+| Umluft | `0x3F` | F6 | 0x08 | Feld 5 | nein, bleibt bei aktiver Umluft aus (Betrieb) |
 | Multifunktion | `0x40` | F7 | 0x0B | Feld 6 | nie beobachtet |
 | Nachlauf | `0x41` | F8 | 0x0C | Feld 7 | Betrieb |
 | Licht oben (Effekt) | `0x4B` | Page Up | 0x06 | Feld 8 | Betrieb |
@@ -163,8 +163,8 @@ und ist dann in rund 1 s wieder verbunden. Mit normalem Advertising verbindet di
 | Nach "Aus" aus laufender Stufe: Nachlauf | `56 D5 55` (Stufe 1 an, Nachlauf blinkt) | Betrieb |
 | Licht oben / unten | Byte 2 Bits 0-1 / 2-3 = 2, z. B. `55 55 56` / `55 55 59` | Betrieb |
 | Lift unten / oben | Runter- bzw. Hoch-LED an: `55 55 95` / `55 55 65` (zeigt die Position) | Betrieb |
-| Lift fährt | Unklar, ob die LED dabei blinkt | **Annahme** |
-| Umluft aktiv | Umluft-LED (Feld 5) an | **Annahme** |
+| Lift fährt | LED der Fahrtrichtung leuchtet (an, nicht blinkend), z. B. `55 55 95` beim Runterfahren | Betrieb |
+| Umluft aktiv | Umluft-LED bleibt aus, der Report zeigt Umluft nicht | Betrieb |
 
 Die Haube antwortet etwa 0,1 s nach einem Tastendruck mit dem neuen LED-Report.
 
@@ -189,5 +189,5 @@ Gemessen mit dem ESP32 in der Rolle der Haube:
 - Ob die Haube Adresse/OUI, Name, Appearance oder PnP-ID prüft. Der ESP32 übernimmt sicherheitshalber
   alles vom Original (eigene Adresse, aber mit TI-OUI `F0:45:DA`).
 - Bedeutung von Report-ID 3 und 0x0F. Bei keiner Taste beobachtet.
-- Ob die Haube die LEDs von Umluft, Synchronisation und Multifunktion je setzt, und was die
-  Lift-LEDs während der Fahrt zeigen. Die Firmware wertet Umluft trotzdem aus (Annahme).
+- Ob die Haube die LEDs von Synchronisation und Multifunktion je setzt.
+- Ob Umluft aktiv ist, lässt sich nicht ablesen: Die Haube setzt die Umluft-LED nicht.

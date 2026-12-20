@@ -4,8 +4,8 @@
  * Everything here was measured on a real 751A (F0:45:DA:A9:99:91), see
  * PROTOKOLL_751A.md in the project root. The LED fields for fan step, power
  * step, lights, Nachlauf and lift position were confirmed with the running
- * hood. Umluft and the lift LEDs while moving are still assumptions (column
- * "Quelle" in PROTOKOLL_751A.md).
+ * hood. The hood never sets the Umluft LED, so `recirc` stays false (see
+ * column "Quelle" in PROTOKOLL_751A.md).
  */
 #pragma once
 
@@ -132,7 +132,8 @@ inline bool ledActive(const uint8_t report[LED_REPORT_LEN], uint8_t field) {
 // Hood state derived from the LED report.
 // Seen with the running hood: the key of the active fan step, the light keys
 // while the lights are on, Nachlauf while the afterrun runs and the lift key of
-// the current position. ASSUMPTION: Umluft lights its key while active.
+// the current position or travel direction. The Umluft LED stays off even
+// while Umluft is active, so `recirc` is kept only in case another hood sets it.
 struct DecodedLeds {
   uint8_t fanSpeed = 0;  // 0=off, 1-3=Stufe, 4=Power
   bool lightUp = false;
