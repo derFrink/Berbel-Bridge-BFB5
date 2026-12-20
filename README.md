@@ -58,6 +58,9 @@ gekoppelt, und der leitet ihre Tasten an die Haube weiter.
 5. Optional die Original-Fernbedienung koppeln: "FB koppeln" drücken, an der Fernbedienung
    "1" + "P" > 3 s halten.
 
+Schritt für Schritt, mit Erfolgskontrolle und Hilfe bei Problemen:
+[Koppeln von Haube und Fernbedienung](firmware/README.md#koppeln).
+
 Die ausführliche Anleitung mit allen Entitäten und MQTT-Topics steht in
 [`firmware/README.md`](firmware/README.md).
 

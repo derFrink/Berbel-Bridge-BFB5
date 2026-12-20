@@ -34,6 +34,8 @@ Andere Hauben mit derselben Fernbedienung funktionieren vermutlich, sind aber ni
 5. **Haube koppeln**: Haube nach oben fahren, "Haube koppeln (2 min)" drücken (WLAN und Seite sind 2 min weg), Haube über die Sicherung aus- und wieder einschalten, nach ca. 1 min Seite neu laden.
 6. Optional **Original-Fernbedienung** koppeln: "FB koppeln (2 min)" drücken, dann an der FB "1" + "P" > 3 s halten. Die Haube bleibt verbunden.
 
+Schritt 5 und 6 im Detail, mit Erfolgskontrolle und Hilfe bei Problemen: [Koppeln](#koppeln).
+
 Spätere Updates: auf der Seite unter **Einstellungen → Firmware-Update** die Datei `.pio/build/esp32dev/firmware.bin` hochladen.
 
 Werksreset (löscht WLAN, MQTT und beide Kopplungen): **BOOT**-Taste ≥ 10 s halten oder der Button **Werksreset** in der Seite. (BOOT 3–10 s = Haube koppeln.)
@@ -67,28 +69,101 @@ python -m platformio device monitor
 Die blaue LED (GPIO 2) zeigt den Zustand: blinkt schnell = Kopplungsmodus, blinkt langsam = wartet
 auf die Haube, aus = verbunden.
 
-## Mit der Haube koppeln (Details)
+## Koppeln
 
-Bei der Original-Fernbedienung hält man "1" + "P" > 3 s, und die Haube koppelt **beim Einschalten**:
-Sie wird dazu über die Sicherung kurz stromlos gemacht (eine Tastenkombination an der Haube
-selbst gibt es bei dieser Haube nicht). Beim ESP32 gilt dasselbe:
+Gekoppelt wird zweimal, in dieser Reihenfolge:
 
-1. ESP32 in den Kopplungsmodus bringen, eine der Möglichkeiten:
-   - **BOOT**-Taste am ESP32 3–10 s halten und loslassen.
-   - Auf der Weboberfläche (**Haube koppeln**) oder in Home Assistant **Kopplungsmodus** drücken.
-2. Innerhalb der 2 Minuten die Haube über die Sicherung stromlos machen und wieder einschalten.
-3. Der Kopplungsmodus endet früher, sobald die Haube gekoppelt hat
-   (Log: `Kopplung erfolgreich`, in HA: **BLE Verbindung** = verbunden).
-4. Danach mit einer Taste testen, z. B. **Unterlicht** in Home Assistant.
+1. **Haube ↔ ESP32:** Der ESP32 wird die Fernbedienung der Haube.
+2. **Original-Fernbedienung ↔ ESP32** (optional): Die Fernbedienung bedient die Haube danach über
+   den ESP32.
 
-Hinweise:
-- Die Haube verbindet sich als BLE-Central selbst. Den ESP32 so nah wie möglich an die Haube legen.
-- Die Haube kennt nur **eine** Fernbedienung. Nach dem Koppeln des ESP32 reagiert sie nicht mehr
-  direkt auf die Original-Fernbedienung. Die Original-Fernbedienung wird deshalb am ESP32 gekoppelt
-  (Weboberfläche: **FB koppeln**) und bedient die Haube über ihn.
-- Koppelt die Haube gar nicht, im Log nach `insufficient authentication` oder
-  `pairing rejected` suchen. Versuchsweise `HID_REQUIRE_ENCRYPTION false` in `config.h` setzen.
-- Der Button **Kopplungen löschen** (in HA standardmäßig deaktiviert) entfernt die gespeicherte Kopplung.
+Die Haube speichert nur **eine** Fernbedienung. Nach Teil 1 reagiert sie nicht mehr direkt auf die
+Original-Fernbedienung. Deshalb gibt es Teil 2.
+
+### Teil 1: Haube mit dem ESP32 koppeln
+
+Die Haube nimmt eine neue Fernbedienung nur **beim Einschalten** an. Eine Tastenkombination an der
+Haube gibt es dafür nicht, man schaltet sie über die Sicherung aus und wieder ein.
+
+**Vorher:**
+- Der ESP32 ist eingerichtet (WLAN) und liegt an seinem späteren Platz, möglichst nah an der Haube.
+- **Haube nach oben fahren.** Beim Stromlosmachen kann sie sonst ihre Lift-Referenz verlieren
+  (siehe [Lift](#lift)).
+- Du kommst an die Sicherung der Haube.
+
+**Schritte:**
+
+1. Kopplungsmodus am ESP32 starten, auf einem dieser Wege:
+   - Weboberfläche: **Haube koppeln (2 min)**
+   - Home Assistant: Button **Kopplungsmodus**
+   - **BOOT**-Taste am ESP32 3–10 s halten und loslassen
+
+   Die blaue LED blinkt schnell. WLAN und Weboberfläche sind jetzt **2 Minuten weg**, damit die
+   Funkverbindung zur Haube ungestört aufgebaut werden kann.
+2. Innerhalb dieser 2 Minuten die **Haube über die Sicherung ausschalten**, ein paar Sekunden
+   warten und **wieder einschalten**.
+3. Etwa eine Minute warten, dann die Weboberfläche neu laden.
+
+**So siehst Du, dass es geklappt hat:**
+- Weboberfläche: Status **Haube (BLE): verbunden**, die Tasten zeigen den Zustand der Haube.
+- Home Assistant: **BLE Verbindung** = Verbunden.
+- Die blaue LED am ESP32 ist aus.
+- Ein Druck auf **Licht unten** schaltet das Kochfeldlicht.
+
+**Wenn es nicht klappt:**
+- Einfach wiederholen. Manchmal klappt es erst im zweiten oder dritten Anlauf.
+- Den ESP32 näher an die Haube legen. Die Haube ist bei der Funkstrecke empfindlich, ein ESP32 mit
+  externer Antenne hilft deutlich.
+- Fährt der Lift danach nur noch ~1 cm: Lift-Referenz verloren, siehe [Lift](#lift).
+- Im Log (Weboberfläche, Bereich Experte) nach `insufficient authentication` oder
+  `pairing rejected` suchen. Dann versuchsweise `HID_REQUIRE_ENCRYPTION false` in `config.h` setzen.
+- **Kopplung löschen** in der Weboberfläche entfernt die gespeicherte Kopplung, danach von vorn
+  beginnen.
+
+### Teil 2: Original-Fernbedienung mit dem ESP32 koppeln
+
+Hier übernimmt der ESP32 gegenüber der Fernbedienung die Rolle der Haube. Die Sicherung braucht man
+dafür nicht, die Haube bleibt verbunden und das WLAN bleibt an.
+
+**Vorher:**
+- Teil 1 ist erledigt, die Haube ist mit dem ESP32 verbunden.
+- **Fernbedienung nah an den ESP32 halten**, beim ersten Mal am besten in weniger als einem Meter
+  Abstand. Bei schwachem Signal bleibt die Kopplung hängen.
+
+**Schritte:**
+
+1. Weboberfläche: **FB koppeln (2 min)** (oder in Home Assistant **Fernbedienung koppeln**).
+   Der ESP32 sucht jetzt 2 Minuten nach der Fernbedienung.
+2. An der Fernbedienung **"1" und "P" gleichzeitig länger als 3 s halten.** Sie geht damit in ihren
+   Kopplungsmodus.
+3. Nach wenigen Sekunden ist sie gekoppelt.
+
+**So siehst Du, dass es geklappt hat:**
+- Weboberfläche, Karte **Original-Fernbedienung:** Link **verbunden**, dazu Adresse und Akkustand.
+- Die Tastenbeleuchtung der Fernbedienung zeigt den Zustand der Haube (z. B. leuchtet die aktive
+  Lüfterstufe).
+- Ein Tastendruck an der Fernbedienung wirkt an der Haube, in Home Assistant erscheint das Ereignis
+  **Fernbedienung Taste**.
+
+**Gut zu wissen:**
+- Im Leerlauf trennt die Fernbedienung nach einiger Zeit von selbst, um Akku zu sparen. Der Status
+  zeigt dann "wartet" bzw. "getrennt". Das ist normal.
+- Der erste Druck nach einer Pause braucht etwa eine Sekunde, weil sich die Fernbedienung erst
+  wieder verbindet. Er geht nicht verloren.
+- Der Akkustand wird bei jedem Verbindungsaufbau gelesen.
+- Der ESP32 merkt sich eine Fernbedienung. Eine neue Kopplung ersetzt die alte.
+
+**Wenn es nicht klappt:**
+- Näher an den ESP32 gehen und wiederholen.
+- Prüfen, dass der **FB-Link** eingeschaltet ist (Button in der Karte Original-Fernbedienung).
+- **FB-Kopplung löschen**, dann neu koppeln.
+
+### Zurück ohne ESP32
+
+Soll die Fernbedienung die Haube wieder direkt steuern: ESP32 vom Strom nehmen (oder vorher
+**FB-Kopplung löschen**), dann an der Fernbedienung "1" + "P" > 3 s halten
+und innerhalb von 2 Minuten die Haube über die Sicherung aus- und wieder einschalten. Die Haube
+koppelt dann mit der Fernbedienung, der ESP32 ist abgemeldet.
 
 ## Weboberfläche
 
