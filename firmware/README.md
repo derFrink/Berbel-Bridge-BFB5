@@ -212,6 +212,8 @@ gehalten die Haube manuell referenziert. Zum Koppeln die Haube vorher möglichst
 
 ## Entitäten in Home Assistant
 
+<img src="../docs/screenshots/home-assistant.png" alt="Geräteseite der Haube in Home Assistant" width="700">
+
 | Entität | Typ | Taste / Funktion |
 |---|---|---|
 | Lüfter | Select (Aus, Stufe 1–3, Power) | 0x3A–0x3D; "Aus" drückt Power (nur bei bekanntem Status) |

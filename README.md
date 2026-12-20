@@ -38,6 +38,12 @@ gekoppelt, und der leitet ihre Tasten an die Haube weiter.
 - **Home Assistant findet alles selbst** (MQTT-Discovery). Ohne MQTT lässt sich die Haube auch direkt
   über die Weboberfläche bedienen.
 
+So erscheint die Haube in Home Assistant:
+
+<p align="center">
+  <img src="docs/screenshots/home-assistant.png" alt="Geräteseite der Haube in Home Assistant: Steuerung, Ereignisse, Konfiguration, Diagnose" width="760">
+</p>
+
 ## Was man braucht
 
 - Eine Berbel-Haube mit Fernbedienung **Model 751A**. Getestet mit der **Skyline Edge
