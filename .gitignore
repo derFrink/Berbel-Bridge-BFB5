@@ -16,3 +16,6 @@ firmware/web_preview.html
 
 # Analysis scripts from the protocol research (described in ENTWICKLUNG.md)
 tools/
+
+# Screenshots for the documentation
+!docs/screenshots/*.jpg

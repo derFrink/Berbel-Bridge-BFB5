@@ -92,6 +92,8 @@ Hinweise:
 
 ## Weboberfläche
 
+<img src="../docs/screenshots/web-uebersicht.png" alt="Weboberfläche des ESP32" width="600">
+
 Unter `http://berbel-751a.local/` bzw. der IP des ESP32 gibt es eine Seite mit:
 
 - **Status** der Haube (Verbindung, Lüfter, Licht, Nachlauf, Lift), von MQTT, WLAN und Fernbedienung.

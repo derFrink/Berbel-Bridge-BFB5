@@ -15,6 +15,12 @@ gekoppelt, und der leitet ihre Tasten an die Haube weiter.
                                  └──── Bluetooth LE ────  Original-Fernbedienung
 ```
 
+<p align="center">
+  <img src="docs/screenshots/web-uebersicht.png" alt="Weboberfläche des ESP32: Status, Tasten, Koppeln" width="620">
+  &nbsp;
+  <img src="docs/screenshots/handy-dunkel.jpg" alt="Weboberfläche auf dem Handy im dunklen Modus" width="200">
+</p>
+
 ## Was es kann
 
 - **Haube in Home Assistant:** Lüfter (Aus, Stufe 1–3, Power), Ober- und Unterlicht, Nachlauf als
@@ -54,6 +60,12 @@ gekoppelt, und der leitet ihre Tasten an die Haube weiter.
 
 Die ausführliche Anleitung mit allen Entitäten und MQTT-Topics steht in
 [`firmware/README.md`](firmware/README.md).
+
+| Einrichtung über den Hotspot | Einstellungen | Bereich "Experte" |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/handy-einrichtung.jpg" alt="Setup-Hotspot auf dem Handy" width="200"> | <img src="docs/screenshots/web-einstellungen.png" alt="Einstellungen: WLAN, MQTT, Update, Werksreset" width="300"> | <img src="docs/screenshots/web-experte.png" alt="Diagnose, Advertising-Modus, Abbruchprotokoll, Log" width="300"> |
+
+Die Screenshots zeigen Beispieldaten.
 
 ## Dokumentation
 
