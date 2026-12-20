@@ -15,10 +15,10 @@
 // ----------------------------------------------------------------------------
 // MQTT (Mosquitto add-on in Home Assistant OS)
 // ----------------------------------------------------------------------------
-#define MQTT_HOST "192.168.1.x"   // IP of the Home Assistant host
+#define MQTT_HOST ""   // IP of the Home Assistant host, or set it in the web UI
 #define MQTT_PORT 1883
-#define MQTT_USER "mqtt-user"
-#define MQTT_PASS "mqtt-passwort"
+#define MQTT_USER ""
+#define MQTT_PASS ""
 
 // ----------------------------------------------------------------------------
 // BLE address

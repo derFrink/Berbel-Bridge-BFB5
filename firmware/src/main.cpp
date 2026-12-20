@@ -2089,6 +2089,7 @@ static void loadMqttConfig() {
 
 void mqttReconnect() {
   if (!mqttEnabled) return;
+  if (!mqHost[0]) return;  // no broker set up yet (web UI: Einstellungen > MQTT)
   if (WiFi.status() != WL_CONNECTED) return;
   if (mqtt.connected()) return;
 
