@@ -44,12 +44,12 @@ Ein Eintrag von WLAN-Daten in `config.h` ist nicht nötig, alles wird über die 
 
 ## Fertige Firmware ohne PlatformIO flashen
 
-In den [Releases](https://github.com/derFrink/Berbel-Bridge-32/releases/latest) liegen zwei Dateien:
+In den [Releases](https://github.com/derFrink/Berbel-Bridge-BFB5/releases/latest) liegen zwei Dateien:
 
 | Datei | Wofür |
 |---|---|
-| `berbel-bridge-32-<Version>-komplett.bin` | Erstes Flashen per USB, an Adresse **0x0** |
-| `berbel-bridge-32-<Version>-update.bin` | Spätere Updates über die Weboberfläche |
+| `berbel-bridge-bfb5-<Version>-komplett.bin` | Erstes Flashen per USB, an Adresse **0x0** |
+| `berbel-bridge-bfb5-<Version>-update.bin` | Spätere Updates über die Weboberfläche |
 
 Am einfachsten geht das erste Flashen im Browser (Chrome oder Edge am PC):
 
@@ -62,7 +62,7 @@ Am einfachsten geht das erste Flashen im Browser (Chrome oder Edge am PC):
 Mit esptool auf der Kommandozeile geht es so (COM-Port anpassen):
 
 ```bash
-python -m esptool --chip esp32 --port COM3 write_flash 0x0 berbel-bridge-32-<Version>-komplett.bin
+python -m esptool --chip esp32 --port COM3 write_flash 0x0 berbel-bridge-bfb5-<Version>-komplett.bin
 ```
 
 Die fertigen Dateien enthalten keine WLAN- oder MQTT-Daten, alles wird in der Weboberfläche

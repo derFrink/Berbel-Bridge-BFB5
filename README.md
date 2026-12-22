@@ -1,4 +1,4 @@
-# Berbel-Bridge-32
+# Berbel-Bridge-BFB5
 
 Eine ESP32-Firmware, die eine Berbel-Dunstabzugshaube mit der Bluetooth-Fernbedienung
 **BFB 5** (Typenschild "Model 751A") an **Home Assistant** anbindet.
@@ -56,7 +56,7 @@ So erscheint die Haube in Home Assistant:
 
 ## Schnellstart
 
-1. Firmware einmal per USB flashen: die fertige Datei aus den [Releases](https://github.com/derFrink/Berbel-Bridge-32/releases/latest) mit dem Browser
+1. Firmware einmal per USB flashen: die fertige Datei aus den [Releases](https://github.com/derFrink/Berbel-Bridge-BFB5/releases/latest) mit dem Browser
    (ohne Installation) oder selbst bauen mit PlatformIO, siehe
    [Flashen](firmware/README.md#fertige-firmware-ohne-platformio-flashen).
 2. Mit dem WLAN **Berbel-Setup** verbinden und das Heim-WLAN eintragen.
