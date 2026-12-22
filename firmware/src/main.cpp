@@ -115,7 +115,7 @@ static_assert(BLE_SUPERVISION_TIMEOUT == 0 ||
 #define HOSTNAME "berbel-751a"
 
 #ifndef FW_VERSION
-#define FW_VERSION "2026.12.22"
+#define FW_VERSION "2026.12.22.2"
 #endif
 #ifndef WIFI_SSID
 #define WIFI_SSID ""
@@ -1478,13 +1478,20 @@ static bool goalIsToggle(uint8_t id, const Goal& g) {
   return id != GOAL_FAN || g.want == 0;  // fan "Aus" presses Power
 }
 
+// Power switches a running fan or afterrun off, but a hood that is off on.
+static bool goalUsesPower(uint8_t id, const Goal& g) {
+  return (id == GOAL_FAN || id == GOAL_NACHLAUF) && g.want == 0;
+}
+
 static uint8_t goalKey(uint8_t id, const Goal& g) {
   static const uint8_t FAN_KEYS[] = {KEY_POWER, KEY_FAN_1, KEY_FAN_2, KEY_FAN_3, KEY_FAN_P};
   switch (id) {
     case GOAL_FAN:        return FAN_KEYS[g.want];
     case GOAL_LIGHT_UP:   return KEY_LIGHT_UP;
     case GOAL_LIGHT_DOWN: return KEY_LIGHT_DOWN;
-    default:              return KEY_NACHLAUF;
+    // The hood ignores F8 while the afterrun runs, only Power ends it
+    // (measured 2026-12-21).
+    default:              return g.want ? KEY_NACHLAUF : KEY_POWER;
   }
 }
 
@@ -1571,9 +1578,21 @@ void processGoals() {
       finishGoal(id, "Zustand unbekannt, Power nicht gedrueckt");
       continue;
     }
+    if (id == GOAL_NACHLAUF && g.want == 0 && ledReportCount == reportsAtConnect) {
+      // No report since the reconnect: the afterrun may be over by now, and
+      // Power would switch the hood on.
+      finishGoal(id, "Zustand unbekannt, Power nicht gedrueckt");
+      continue;
+    }
     if (g.tries >= GOAL_MAX_TRIES) {
       finishGoal(id, "nach 2 Versuchen nicht erreicht");
       continue;
+    }
+    // "Aus" for fan and Nachlauf together: wait for the answer to the first
+    // Power, a second one could switch the hood on again.
+    if (goalUsesPower(id, g)) {
+      const uint8_t other = id == GOAL_FAN ? GOAL_NACHLAUF : GOAL_FAN;
+      if (goals[other].active && goals[other].pressedAt != 0 && goalUsesPower(other, goals[other])) continue;
     }
     // One key at a time: after the plain key queue, with the usual spacing.
     if (cmdQueueHead != cmdQueueTail || now - lastCmdSent < CMD_DELAY_MS) return;

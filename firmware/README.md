@@ -253,7 +253,7 @@ gehalten die Haube manuell referenziert. Zum Koppeln die Haube vorher möglichst
 | Lüfter | Select (Aus, Stufe 1–3, Power) | 0x3A–0x3D; "Aus" drückt Power (nur bei bekanntem Status) |
 | Oberlicht | Licht | Licht oben 0x4B (Umschalter) |
 | Unterlicht | Licht | Licht unten 0x4E (Umschalter) |
-| Nachlauf | Schalter | 0x41 (Umschalter) |
+| Nachlauf | Schalter | an: 0x41, aus: Power 0x66 (0x41 beendet den Nachlauf nicht) |
 | Hochfahren / Herunterfahren | Button | 0x52 / 0x51 |
 | Ein/Aus | Button | Power 0x66 |
 | Multifunktion | Button | 0x40 |
