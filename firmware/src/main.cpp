@@ -115,7 +115,7 @@ static_assert(BLE_SUPERVISION_TIMEOUT == 0 ||
 #define HOSTNAME "berbel-751a"
 
 #ifndef FW_VERSION
-#define FW_VERSION "2026.12.20.3"
+#define FW_VERSION "2026.12.22"
 #endif
 #ifndef WIFI_SSID
 #define WIFI_SSID ""

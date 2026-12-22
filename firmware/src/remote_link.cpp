@@ -53,6 +53,7 @@ static ble_addr_t fbAddr = {};
 static volatile uint16_t fbConn = BLE_HS_CONN_HANDLE_NONE;
 static volatile bool pairingRun = false;  // this connection came from the pairing scan
 static unsigned long pairUntil = 0;
+static volatile bool pairRequested = false;  // pairing search on, survives a failed attempt
 static unsigned long lastStartTry = 0;
 
 static uint8_t scanMode = 0;
@@ -104,6 +105,14 @@ static char chrDump[400] = "";
 static volatile uint8_t secTries = 0;
 
 static int gapEvent(ble_gap_event* event, void* arg);
+
+// State without a link: a running pairing search goes on, otherwise wait for
+// the bonded remote. Without this, closing a link to the old remote ended the
+// search that had just been started.
+static State restState() {
+  if (pairRequested && (long)(millis() - pairUntil) < 0) return ST_PAIR_SCAN;
+  return bonded ? ST_WAIT : ST_IDLE;
+}
 
 // ----------------------------------------------------------------------------
 static void logf(const char* fmt, ...) {
@@ -356,6 +365,10 @@ static int gapEvent(ble_gap_event* event, void*) {
         logf("Fernbedienung im Kopplungsmodus: %s (Typ %u), RSSI %d, %s: %s",
              addrText(d.addr).c_str(), d.addr.type, d.rssi, advTypeName(d.event_type), hex);
         ble_gap_disc_cancel();
+        // The remote drops its old key in pairing mode and asks for security
+        // right after the connect. With the old key still stored, NimBLE would
+        // encrypt with it and fail (status 518), so it has to go first.
+        ble_store_util_delete_peer(&d.addr);
         pairingRun = true;
         cur = newWake();
         cur->advType = d.event_type;
@@ -403,8 +416,7 @@ static int gapEvent(ble_gap_event* event, void*) {
           cur = nullptr;
         }
         advAt = 0;
-        state = pairingRun && (long)(millis() - pairUntil) < 0 ? ST_PAIR_SCAN
-              : bonded ? ST_WAIT : ST_IDLE;
+        state = restState();
         break;
       }
       fbConn = event->connect.conn_handle;
@@ -437,7 +449,7 @@ static int gapEvent(ble_gap_event* event, void*) {
       linkReady = false;
       fbConn = BLE_HS_CONN_HANDLE_NONE;
       pairingRun = false;
-      state = bonded ? ST_WAIT : ST_IDLE;
+      state = restState();
       break;
     }
 
@@ -455,6 +467,7 @@ static int gapEvent(ble_gap_event* event, void*) {
         if (pairingRun && desc.sec_state.bonded) {
           fbAddr = desc.peer_id_addr;
           bonded = true;
+          pairRequested = false;
           saveAddr();
           logf("Kopplung mit %s gespeichert", addrText(fbAddr).c_str());
           attDump[0] = '\0';
@@ -565,14 +578,14 @@ void setup(Print& log, const uint8_t* hoodLeds, KeyReportFn onKeyReport) {
 
 void stopScan() {
   if (state == ST_PAIR_SCAN || state == ST_WAIT || state == ST_CONNECTING) stopMaster();
-  if (state == ST_CONNECTING) state = bonded ? ST_WAIT : ST_IDLE;
+  if (state == ST_CONNECTING) state = restState();
 }
 
 void loop(bool hoodPairing, bool radioBusy) {
   bool idle = !on || hoodPairing || radioBusy;
   if (idle) {
     if (state == ST_PAIR_SCAN || state == ST_WAIT || state == ST_CONNECTING) stopMaster();
-    if (state == ST_CONNECTING) state = bonded ? ST_WAIT : ST_IDLE;
+    if (state == ST_CONNECTING) state = restState();
     return;
   }
   unsigned long now = millis();
@@ -598,6 +611,7 @@ void loop(bool hoodPairing, bool radioBusy) {
   }
   if (state == ST_PAIR_SCAN && (long)(now - pairUntil) >= 0) {
     stopMaster();
+    pairRequested = false;
     logf("Kopplungssuche beendet");
     state = bonded ? ST_WAIT : ST_IDLE;
   }
@@ -630,12 +644,14 @@ void startPairing() {
   }
   stopMaster();
   pairUntil = millis() + PAIR_SCAN_MS;
+  pairRequested = true;
   state = ST_PAIR_SCAN;
   lastStartTry = 0;
   logf("Suche 2 min nach einer Fernbedienung im Kopplungsmodus (\"1\" + \"P\" > 3 s)");
 }
 
 void unpair() {
+  pairRequested = false;
   if (fbConn != BLE_HS_CONN_HANDLE_NONE) {
     ble_gap_terminate(fbConn, BLE_ERR_REM_USER_CONN_TERM);
   }
@@ -675,7 +691,7 @@ void setScan(uint8_t mode, uint16_t windowMs, uint16_t intervalMs) {
   nvs.putUShort("win", windowMs);
   nvs.putUShort("itvl", intervalMs);
   stopMaster();  // loop() restarts with the new values
-  if (state == ST_CONNECTING) state = bonded ? ST_WAIT : ST_IDLE;
+  if (state == ST_CONNECTING) state = restState();
   logf("Modus %u, Scan %u/%u ms", mode, windowMs, intervalMs);
 }
 
