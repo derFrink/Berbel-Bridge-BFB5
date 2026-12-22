@@ -31,7 +31,7 @@ Andere Hauben mit derselben Fernbedienung funktionieren vermutlich, sind aber ni
 2. Handy oder PC mit dem WLAN-Hotspot **Berbel-Setup** verbinden. Die Seite öffnet sich selbst, sonst http://192.168.4.1 aufrufen.
 3. Dort das Heim-WLAN eintragen. Der ESP startet neu und ist danach unter http://berbel-751a.local (oder seiner IP) erreichbar.
 4. Auf dieser Seite unter **Einstellungen** den MQTT-Broker eintragen (Host, Port, Benutzer, Passwort).
-5. **Haube koppeln**: Haube nach oben fahren, "Haube koppeln (2 min)" drücken (WLAN und Seite sind 2 min weg), Haube über die Sicherung aus- und wieder einschalten, nach ca. 1 min Seite neu laden.
+5. **Haube koppeln**: Haube nach oben fahren, "Haube koppeln (2 min)" drücken (WLAN und Seite sind bis zu 2 min weg), nach ca. 1 min Seite neu laden. Nur wenn es so nicht klappt: Haube in dieser Zeit über die Sicherung aus- und wieder einschalten.
 6. Optional **Original-Fernbedienung** koppeln: "FB koppeln (2 min)" drücken, dann an der FB "1" + "P" > 3 s halten. Die Haube bleibt verbunden.
 
 Schritt 5 und 6 im Detail, mit Erfolgskontrolle und Hilfe bei Problemen: [Koppeln](#koppeln).
@@ -108,14 +108,21 @@ Original-Fernbedienung. Deshalb gibt es Teil 2.
 
 ### Teil 1: Haube mit dem ESP32 koppeln
 
-Die Haube nimmt eine neue Fernbedienung nur **beim Einschalten** an. Eine Tastenkombination an der
-Haube gibt es dafür nicht, man schaltet sie über die Sicherung aus und wieder ein.
+Die Haube koppelt sich **von selbst** mit einem Gerät im Kopplungsmodus, sobald ihre bisherige
+Fernbedienung nicht mehr verbunden ist. Eine Tastenkombination an der Haube gibt es dafür nicht.
+Klappt es so nicht, hilft Aus- und Einschalten über die Sicherung.
+
+Geprüft ist das mit zwei ESP32 im Wechsel: Der bisherige wurde stromlos gemacht, die Haube koppelte
+sich dann in wenigen Sekunden mit dem anderen. War bisher die Original-Fernbedienung gekoppelt, ist
+der Weg ohne Sicherung noch nicht geprüft.
 
 **Vorher:**
 - Der ESP32 ist eingerichtet (WLAN) und liegt an seinem späteren Platz, möglichst nah an der Haube.
-- **Haube nach oben fahren.** Beim Stromlosmachen kann sie sonst ihre Lift-Referenz verlieren
-  (siehe [Lift](#lift)).
-- Du kommst an die Sicherung der Haube.
+- **Die bisherige Fernbedienung ist nicht verbunden.** Einen anderen ESP32 vom Strom nehmen. Die
+  Original-Fernbedienung ein paar Minuten liegen lassen: Ohne Tastendruck endet die Verbindung nach
+  etwa 100 s.
+- **Haube nach oben fahren,** falls Du die Sicherung doch brauchst. Beim Stromlosmachen kann sie
+  sonst ihre Lift-Referenz verlieren (siehe [Lift](#lift)).
 
 **Schritte:**
 
@@ -126,9 +133,10 @@ Haube gibt es dafür nicht, man schaltet sie über die Sicherung aus und wieder 
 
    Die blaue LED blinkt schnell. WLAN und Weboberfläche sind jetzt **2 Minuten weg**, damit die
    Funkverbindung zur Haube ungestört aufgebaut werden kann.
-2. Innerhalb dieser 2 Minuten die **Haube über die Sicherung ausschalten**, ein paar Sekunden
-   warten und **wieder einschalten**.
-3. Etwa eine Minute warten, dann die Weboberfläche neu laden.
+2. Etwa eine Minute warten, dann die Weboberfläche neu laden.
+3. Nur wenn die Haube nicht verbunden ist: Kopplungsmodus noch einmal starten und innerhalb der
+   2 Minuten die **Haube über die Sicherung ausschalten**, ein paar Sekunden warten und **wieder
+   einschalten**.
 
 **So siehst Du, dass es geklappt hat:**
 - Weboberfläche: Status **Haube (BLE): verbunden**, die Tasten zeigen den Zustand der Haube.
@@ -187,9 +195,9 @@ dafür nicht, die Haube bleibt verbunden und das WLAN bleibt an.
 ### Zurück ohne ESP32
 
 Soll die Fernbedienung die Haube wieder direkt steuern: ESP32 vom Strom nehmen (oder vorher
-**FB-Kopplung löschen**), dann an der Fernbedienung "1" + "P" > 3 s halten
-und innerhalb von 2 Minuten die Haube über die Sicherung aus- und wieder einschalten. Die Haube
-koppelt dann mit der Fernbedienung, der ESP32 ist abgemeldet.
+**FB-Kopplung löschen**), dann an der Fernbedienung "1" + "P" > 3 s halten.
+Koppelt sich die Haube nicht von selbst, innerhalb von 2 Minuten die Haube über die Sicherung aus-
+und wieder einschalten. Danach ist der ESP32 abgemeldet.
 
 ## Weboberfläche
 

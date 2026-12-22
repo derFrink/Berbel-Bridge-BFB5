@@ -50,10 +50,14 @@ nach: gleiche GATT-Reihenfolge und Handles, Report Map Byte für Byte, Name, App
 eine Adresse mit TI-Herstellerkennung. Die eigene Chip-Adresse liefert die letzten drei Bytes, die
 Adresse der Original-Fernbedienung wird nie benutzt.
 
-**Koppeln.** Die erste Hürde: Die Haube nimmt eine neue Fernbedienung nur beim Einschalten an. Die
+**Koppeln.** Die erste Hürde: Die Haube schien eine neue Fernbedienung nur beim Einschalten
+anzunehmen. Die
 für andere Modelle beschriebene Tastenkombination an der Haube funktionierte nicht. Was funktioniert:
 ESP32 in den Kopplungsmodus, dann die Haube über die **Sicherung** aus- und wieder einschalten. Die
 Haube speichert nur eine Fernbedienung, ESP32 und Original schlossen sich zunächst gegenseitig aus.
+Später zeigte der Wechsel zwischen zwei ESP32, dass es auch ohne Sicherung geht: Sobald die bisherige
+Fernbedienung nicht mehr verbunden ist, koppelt sich die Haube von selbst mit einem Gerät im
+Kopplungsmodus.
 
 **Lift-Referenz.** Danach fuhr der Lift nur noch ~1 cm, auch mit der Original-Fernbedienung. Die
 Haube hatte beim Stromlosmachen ihre Referenz verloren. Abhilfe ist ein grauer Taster unter der

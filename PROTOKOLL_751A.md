@@ -141,8 +141,10 @@ Die Haube speichert nur **eine** Fernbedienung.
 (Flags, Appearance, *unvollständige* UUID-Liste, Class of Device 0x00050C, Name),
 Scan Response `09 09 "Hood BLE"`.
 
-**Kopplung:** Die Haube koppelt **beim Einschalten**: Fernbedienung in den Kopplungsmodus bringen,
-dann die Haube über die Sicherung stromlos machen und wieder einschalten. Die für die Skyline Frame
+**Kopplung:** Ist die bisherige Fernbedienung nicht verbunden, koppelt sich die Haube **von selbst**
+mit einem Gerät im Kopplungsmodus, ohne Eingriff an der Haube (beobachtet beim Wechsel zwischen zwei
+ESP32, nicht mit der Original-Fernbedienung als Vorgänger). Notfalls die Haube über die Sicherung
+stromlos machen und wieder einschalten, auch dann koppelt sie. Die für die Skyline Frame
 beschriebene Tastenkombination "Power + Licht 5 s" funktioniert bei dieser Haube nicht. Beim
 Stromlosmachen kann die Haube ihre Lift-Referenz verlieren (der Lift fährt dann nur ~1 cm). Abhilfe:
 grauer Taster neben dem Filter unter der Abdeckung, gedrückt halten, bis die Haube oben ist.
@@ -170,7 +172,8 @@ Die Haube antwortet etwa 0,1 s nach einem Tastendruck mit dem neuen LED-Report.
 
 **Tastenverhalten:** Power bei ausgeschalteter Haube schaltet ein, die Haube fährt dabei runter.
 Power während eine Stufe läuft startet den Nachlauf (Stufe 1, Nachlauf blinkt), ein zweites Power
-schaltet ganz aus. Die Lift-Tasten sind Umschalter: Der erste Druck fährt, derselbe Druck noch einmal
+schaltet ganz aus. Die Nachlauf-Taste (`0x41`) beendet einen laufenden Nachlauf nicht, die Haube
+reagiert darauf nicht. Die Lift-Tasten sind Umschalter: Der erste Druck fährt, derselbe Druck noch einmal
 stoppt.
 
 ## Die Fernbedienung als Peripheral

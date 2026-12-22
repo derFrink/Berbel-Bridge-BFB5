@@ -52,7 +52,7 @@ So erscheint die Haube in Home Assistant:
 - Einen **ESP32** (ESP32-WROOM-32). Empfohlen ist die Variante **WROOM-32U mit externer Antenne**:
   Die Haube ist bei der Funkstrecke empfindlich, die Antenne brachte rund 10 dB.
 - Home Assistant mit einem MQTT-Broker (z. B. das Mosquitto-Add-on).
-- Zugang zur Sicherung der Haube: Die Haube nimmt eine neue Fernbedienung nur beim Einschalten an.
+- Nur als Notlösung: Zugang zur Sicherung der Haube, falls sie sich nicht von selbst koppelt.
 
 ## Schnellstart
 
@@ -61,8 +61,8 @@ So erscheint die Haube in Home Assistant:
    [Flashen](firmware/README.md#fertige-firmware-ohne-platformio-flashen).
 2. Mit dem WLAN **Berbel-Setup** verbinden und das Heim-WLAN eintragen.
 3. In der Weboberfläche den MQTT-Broker eintragen.
-4. **Haube koppeln:** Haube nach oben fahren, "Haube koppeln" drücken, Haube über die Sicherung
-   aus- und wieder einschalten.
+4. **Haube koppeln:** Haube nach oben fahren, "Haube koppeln" drücken und warten. Die bisherige
+   Fernbedienung darf dabei nicht verbunden sein. Die Sicherung braucht man nur, wenn das nicht klappt.
 5. Optional die Original-Fernbedienung koppeln: "FB koppeln" drücken, an der Fernbedienung
    "1" + "P" > 3 s halten.
 
